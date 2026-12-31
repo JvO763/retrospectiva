@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Retrospectiva 2026 • Nosso Ano Juntos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0d0d12;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Container 9:16 centralizado no desktop, tela cheia no mobile */
+    .story-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      overflow: hidden;
+      background: #0d0d12;
+      transition: background 0.7s ease;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1f1b2e 0%, #0d0d12 70%);
+      }
+      .story-shell {
+        width: min(430px, 92vw);
+        height: min(880px, 94dvh);
+        border-radius: 28px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* Animação suave de entrada dos slides */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .slide-enter {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animação do ícone de música tocando */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background: #ffffff;
+      border-radius: 999px;
+      height: 6px;
+      transition: height 0.2s ease;
+    }
+    .music-playing .eq-bar:nth-child(1) { animation: eqBar 0.7s infinite ease-in-out; }
+    .music-playing .eq-bar:nth-child(2) { animation: eqBar 0.55s infinite 0.15s ease-in-out; }
+    .music-playing .eq-bar:nth-child(3) { animation: eqBar 0.65s infinite 0.3s ease-in-out; }
+
+    /* Scrollbar discreta para textos longos dentro do card */
+    .soft-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+    .soft-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    /* Efeito de brilho ambiente no fundo */
+    .glow-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(75px);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: all 0.8s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Áudio de fundo (adicione o arquivo musica.mp3 na mesma pasta do index.html) -->
+  <audio id="bg-music" src="musica.mp3" loop preload="auto"></audio>
+
+  <main id="app" class="story-shell flex flex-col justify-between">
+    <!-- Orbes de luz ambiente que mudam de cor a cada slide -->
+    <div id="orb-top" class="glow-orb w-72 h-72 -top-20 -left-16"></div>
+    <div id="orb-bottom" class="glow-orb w-80 h-80 -bottom-24 -right-16"></div>
+
+    <!-- Cabeçalho fixo: Barra de progresso (14 segmentos) + Contador + Botão de Música -->
+    <header class="relative z-30 px-3 pt-3 pb-2">
+      <!-- 14 segmentos de progresso estilo Stories -->
+      <div id="progress-bar" class="flex items-center gap-1 w-full mb-3"></div>
+
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-xs font-bold border border-white/20">
+            ❤
+          </div>
+          <div class="leading-tight">
+            <p class="text-[11px] font-bold tracking-wider uppercase text-white/90">Retrospectiva 2026</p>
+            <p id="slide-counter" class="text-[10px] font-medium text-white/65">1 de 14</p>
+          </div>
+        </div>
+
+        <!-- Botão flutuante Play/Pause da música -->
+        <button
+          id="music-toggle"
+          type="button"
+          aria-label="Tocar ou pausar música"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/35 hover:bg-black/50 active:scale-95 backdrop-blur-md border border-white/20 transition text-xs font-semibold text-white shadow-lg"
+        >
+          <div class="flex items-end gap-[2px] h-3.5 w-3.5 justify-center">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span id="music-label">Música</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Áreas invisíveis de toque para voltar (esquerda) e avançar (direita) -->
+    <div id="tap-prev" class="absolute inset-y-20 left-0 w-[26%] z-10 cursor-pointer" aria-label="Slide anterior"></div>
+    <div id="tap-next" class="absolute inset-y-20 right-0 w-[26%] z-10 cursor-pointer" aria-label="Próximo slide"></div>
+
+    <!-- Conteúdo dinâmico do Slide atual -->
+    <section id="slide-container" class="relative z-20 flex-1 flex flex-col px-5 pb-4 pt-1 overflow-hidden pointer-events-none">
+      <!-- Preenchido via JavaScript -->
+    </section>
+
+    <!-- Rodapé de navegação discreto -->
+    <footer class="relative z-30 px-5 pb-4 pt-1 flex items-center justify-between text-[11px] text-white/60">
+      <button
+        id="btn-prev"
+        type="button"
+        class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition font-medium text-white/85 disabled:opacity-30 disabled:pointer-events-none"
+      >
+        ← Anterior
+      </button>
+      <span id="footer-hint" class="text-[10px] tracking-wide uppercase text-white/50">Toque ou deslize</span>
+      <button
+        id="btn-next"
+        type="button"
+        class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition font-semibold text-white"
+      >
+        Próximo →
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * ========================================================================
+     * CONFIGURAÇÃO DOS 14 SLIDES
+     * ========================================================================
+     * As legendas são carregadas automaticamente dos arquivos `.txt`
+     * definidos em `captionFile` (funciona no GitHub Pages ou servidor local).
+     */
+    const SLIDES = [
+      {
+        id: 'capa',
+        type: 'cover',
+        tag: 'Dezembro • 2026',
+        title: 'Retrospectiva 2026',
+        subtitle: 'Dezembro chegou...',
+        text: 'Oii, meu amor! Chegou mais um dezembro cheio de calor pra gente… talvez calor demais, mas pelo menos meu coração já está acostumado com essa temperatura pois ele sempre está quentinho com todo nosso amor. Bom… Quero agradecer por mais um aninho com meu amorzinho, quero agradecer por mais doze meses em sua companhia (aliás a melhor companhia que eu poderia ter).',
+        cta: 'Toque para começar →',
+        gradient: 'linear-gradient(155deg, #2d0d05 0%, #5c1a09 45%, #0d0d12 100%)',
+        orbTop: '#ff6b1a',
+        orbBottom: '#f59e0b'
+      },
+      {
+        id: 'roles-familia',
+        type: 'media',
+        tag: 'Nossa Base',
+        title: 'Rolês em Família',
+        metric: '23 registros especiais',
+        text: 'Senti que nesse ano nos aproximamos ainda mais um do outro e de nossas famílias, achei isso muito divertido e importante para nós! Foram dezenas de rolezinhos em família, tanto só os bebezinhos e primos, quanto com os papitos também! Acho isso muito importante pra gente, já que no futuro teremos nossa própria família, mas ainda assim, as nossas atuais famílias são importantíssimas para nós. Não sei se é porque já estive fora da cidade, mas sei o quanto a família é importante na vida de uma pessoa e gosto muito quando podemos conviver um pouquinho a mais com a família um do outro. Adorei os jantares especiais que tivemos em família nesse ano, tanto aqui em casa, quanto na sua e os niverzitos foram muito legais! Sem contar nos rolezinhos e jogatinas com os primos e bebezinhos (aliás precisamos jogar aquele jogo do lego com o Murilo também), de verdade me deixaram muito felizes.',
+        gradient: 'linear-gradient(160deg, #2e1065 0%, #4c1d95 40%, #0d0d12 100%)',
+        orbTop: '#c084fc',
+        orbBottom: '#ec4899',
+        media: [
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/1.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/2.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/3.jpeg', kind: 'image', caption: '' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/4.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/4.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/5.jpeg', kind: 'image', caption: '' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/6.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/6.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/7.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/7.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/8.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/8.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/9.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/9 e 10.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/10.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/9 e 10.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/11.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/11.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/12.jpeg', kind: 'image', caption: '' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/13.jpeg', kind: 'image', caption: '' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/14.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/14.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/15.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/15.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/16.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/16.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/17.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/17.txt' },
+          { src: 'Retrospectiva/[ROLES EM FAMILIA]/18.jpeg', kind: 'image', captionFile: 'Retrospectiva/[ROLES EM FAMILIA]/18.txt' }
+        ]
+      },
+      {
+        id: 'dates',
+        type: 'media',
+        tag: 'Nós Dois',
+        title: 'Nossos Dates',
+        metric: '13 momentos de date',
+        text: 'Além disso, nesse ano saímos e jantamos fora muitas vezes! Adoro ter experiências diferentes com você meu amor, afinal, quero dividir todas as minhas novas experiências contigo, sei que enquanto estivermos juntos, não haverão experiências ruins, já que mesmo que a experiência em si não esteja tão incrível, poderemos aproveitar a companhia um do outro.',
+        gradient: 'linear-gradient(160deg, #4c0519 0%, #831843 45%, #0d0d12 100%)',
+        orbTop: '#fb7185',
+        orbBottom: '#f43f5e',
+        media: [
+          { src: 'Retrospectiva/[DATES]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/1.txt' },
+          { src: 'Retrospectiva/[DATES]/2.mp4', kind: 'video', captionFile: 'Retrospectiva/[DATES]/2.txt' },
+          { src: 'Retrospectiva/[DATES]/3.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/3.txt' },
+          { src: 'Retrospectiva/[DATES]/4.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/4 e 5.txt' },
+          { src: 'Retrospectiva/[DATES]/5.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/4 e 5.txt' },
+          { src: 'Retrospectiva/[DATES]/6.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/6.txt' },
+          { src: 'Retrospectiva/[DATES]/7.jpeg', kind: 'image', caption: '' },
+          { src: 'Retrospectiva/[DATES]/15.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATES]/15.txt' }
+        ]
+      },
+      {
+        id: 'date-especial',
+        type: 'media',
+        tag: 'Nostalgia',
+        title: 'Date Especial',
+        subtitle: 'Refazendo nosso primeiro date',
+        gradient: 'linear-gradient(160deg, #3b0764 0%, #701a75 45%, #0d0d12 100%)',
+        orbTop: '#f472b6',
+        orbBottom: '#a855f7',
+        media: [
+          { src: 'Retrospectiva/[DATE ESPECIAL]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATE ESPECIAL]/1 e 2.txt' },
+          { src: 'Retrospectiva/[DATE ESPECIAL]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[DATE ESPECIAL]/1 e 2.txt' }
+        ]
+      },
+      {
+        id: 'experiencias',
+        type: 'media',
+        tag: 'Memórias',
+        title: 'Experiências',
+        subtitle: 'Pôr do sol juntos',
+        gradient: 'linear-gradient(160deg, #431407 0%, #9a3412 45%, #0d0d12 100%)',
+        orbTop: '#fb923c',
+        orbBottom: '#e11d48',
+        media: [
+          { src: 'Retrospectiva/[EXPERIENCIAS]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[EXPERIENCIAS]/1 e 2 e 3.txt' },
+          { src: 'Retrospectiva/[EXPERIENCIAS]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[EXPERIENCIAS]/1 e 2 e 3.txt' },
+          { src: 'Retrospectiva/[EXPERIENCIAS]/3.jpeg', kind: 'image', captionFile: 'Retrospectiva/[EXPERIENCIAS]/1 e 2 e 3.txt' }
+        ]
+      },
+      {
+        id: 'comida',
+        type: 'media',
+        tag: 'Top Métrica 2026',
+        title: 'Fotos de Comida',
+        metric: '212 registros de dar água na boca',
+        highlightMetric: true,
+        gradient: 'linear-gradient(160deg, #064e3b 0%, #065f46 42%, #0d0d12 100%)',
+        orbTop: '#10b981',
+        orbBottom: '#f59e0b',
+        media: [
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' },
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' },
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/3.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' },
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/4.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' },
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/5.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' },
+          { src: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/6.jpeg', kind: 'image', captionFile: 'Retrospectiva/[CONTAGEM DE FOTOS DE COMIDA]/1 e 2 e 3 e 4 e 5 e 6.txt' }
+        ]
+      },
+      {
+        id: 'poke',
+        type: 'media',
+        tag: 'Clássico do Ano',
+        title: 'Fase Poke 🥗',
+        metric: '145 de pokes pedidos nesse ano (na verdade foram 17)',
+        highlightMetric: true,
+        gradient: 'linear-gradient(160deg, #042f2e 0%, #115e59 45%, #0d0d12 100%)',
+        orbTop: '#2dd4bf',
+        orbBottom: '#1db954',
+        media: [
+          { src: 'Retrospectiva/[POKE]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[POKE]/1.txt' },
+          { src: 'Retrospectiva/[POKE]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[POKE]/2.txt' },
+          { src: 'Retrospectiva/[POKE]/3.jpeg', kind: 'image', captionFile: 'Retrospectiva/[POKE]/3.txt' }
+        ]
+      },
+      {
+        id: 'coisas-diferentes',
+        type: 'media',
+        tag: 'Fora da Caixa',
+        title: 'Coisas Diferentes',
+        subtitle: 'Fazendo coisas diferentes, mas sempre juntos',
+        gradient: 'linear-gradient(160deg, #172554 0%, #1e3a8a 45%, #0d0d12 100%)',
+        orbTop: '#38bdf8',
+        orbBottom: '#818cf8',
+        media: [
+          { src: 'Retrospectiva/[COISAS DIFERENTES]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[COISAS DIFERENTES]/1 e 2.txt' },
+          { src: 'Retrospectiva/[COISAS DIFERENTES]/2.jpeg', kind: 'image', captionFile: 'Retrospectiva/[COISAS DIFERENTES]/1 e 2.txt' }
+        ]
+      },
+      {
+        id: 'jogando',
+        type: 'media',
+        tag: 'Dupla Co-op',
+        title: 'Jogando Juntos 🎮',
+        subtitle: 'Split Fiction',
+        gradient: 'linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #0d0d12 100%)',
+        orbTop: '#6366f1',
+        orbBottom: '#06b6d4',
+        media: [
+          { src: 'Retrospectiva/[JOGANDO JUNTOS]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[JOGANDO JUNTOS]/1.txt' }
+        ]
+      },
+      {
+        id: 'leitura',
+        type: 'media',
+        tag: 'Pausa Calma',
+        title: 'Leitura',
+        gradient: 'linear-gradient(160deg, #271a0c 0%, #5c3d1e 45%, #0d0d12 100%)',
+        orbTop: '#fbbf24',
+        orbBottom: '#d97706',
+        media: [
+          { src: 'Retrospectiva/[LEITURA]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[LEITURA]/1.txt' }
+        ]
+      },
+      {
+        id: 'cabelo',
+        type: 'media',
+        tag: 'Confiança Máxima',
+        title: 'Cabeleireira Particular ✂️',
+        gradient: 'linear-gradient(160deg, #1f1235 0%, #581c87 45%, #0d0d12 100%)',
+        orbTop: '#e879f9',
+        orbBottom: '#f43f5e',
+        media: [
+          { src: 'Retrospectiva/[CABELO]/1.mp4', kind: 'video', captionFile: 'Retrospectiva/[CABELO]/1.txt' },
+          { src: 'Retrospectiva/[CABELO]/2.mp4', kind: 'video', captionFile: 'Retrospectiva/[CABELO]/2.txt' },
+          { src: 'Retrospectiva/[CABELO]/3.mp4', kind: 'video', captionFile: 'Retrospectiva/[CABELO]/3.txt', caption: 'O último corte de cabelo do ano!' }
+        ]
+      },
+      {
+        id: 'spa',
+        type: 'media',
+        tag: 'Autocuidado',
+        title: 'Dia de Spa ✨',
+        gradient: 'linear-gradient(160deg, #083344 0%, #155e75 45%, #0d0d12 100%)',
+        orbTop: '#22d3ee',
+        orbBottom: '#a78bfa',
+        media: [
+          { src: 'Retrospectiva/[SPA]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[SPA]/1.txt' }
+        ]
+      },
+      {
+        id: 'finalizacao',
+        type: 'text',
+        tag: 'Mensagem Final',
+        title: 'Para 2027...',
+        text: 'Enfim, esse ano foi muito especial e ter o seu apoio, companhia, tempo, atenção e amor foi boa parte do porquê de esse ano ter sido tão bom. Espero que ano que vem possamos estar sempre juntos e contando com o apoio e atenção um do outro. Cada vez mais sei que estamos juntinhos porque fomos feitos um para o outro e sei que cada vez mais estaremos compatíveis, já que vamos nos ensinando cada vez mais! Sei que amar é, em parte, abrir mão de certos costumes e jeitos e isso torna a decisão de nos amar mais engrandecedora ainda! Obrigado por me ensinar mais e mais, meu amorzinho! Que em 2027 possamos conversar e nos ensinar cada vez mais!\n\nEnfim, para 2027 espero que possamos ter mais e mais experiencias juntinhos! Quero ter dias de Spa, dias de cozinhar juntinhos, dias de fazer drinks, dias de hobbies novos e muitos e muitos rolezinhos com você, meu amor! Além disso, quero mais e mais momentos nossos e também em família!',
+        gradient: 'linear-gradient(160deg, #3f0f2e 0%, #7f1d1d 42%, #0d0d12 100%)',
+        orbTop: '#fb7185',
+        orbBottom: '#fbbf24'
+      },
+      {
+        id: 'primeiro-dia',
+        type: 'media',
+        isFinal: true,
+        tag: 'Próximo Capítulo',
+        title: 'Primeiro Dia do Ano Juntos',
+        gradient: 'linear-gradient(160deg, #1e1b4b 0%, #4c1d95 40%, #0d0d12 100%)',
+        orbTop: '#f59e0b',
+        orbBottom: '#ec4899',
+        media: [
+          { src: 'Retrospectiva/[PRIMEIRO DIA DO ANO JUNTOS]/1.jpeg', kind: 'image', captionFile: 'Retrospectiva/[PRIMEIRO DIA DO ANO JUNTOS]/1.txt' }
+        ]
+      }
+    ];
+
+    // Estado da aplicação
+    let currentSlideIndex = 0;
+    let currentMediaIndex = 0;
+    let isMusicPlaying = false;
+    let videoMuted = true;
+
+    // Cache em memória para não recarregar o mesmo .txt várias vezes
+    const captionCache = new Map();
+    let mediaRenderToken = 0;
+
+    // Referências do DOM
+    const appEl = document.getElementById('app');
+    const orbTop = document.getElementById('orb-top');
+    const orbBottom = document.getElementById('orb-bottom');
+    const progressBar = document.getElementById('progress-bar');
+    const slideCounter = document.getElementById('slide-counter');
+    const slideContainer = document.getElementById('slide-container');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const footerHint = document.getElementById('footer-hint');
+    const tapPrev = document.getElementById('tap-prev');
+    const tapNext = document.getElementById('tap-next');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicLabel = document.getElementById('music-label');
+    const bgMusic = document.getElementById('bg-music');
+
+    /**
+     * Carrega a legenda diretamente do arquivo .txt na pasta correspondente
+     */
+    async function loadCaption(item) {
+      if (!item.captionFile) return item.caption || '';
+
+      if (captionCache.has(item.captionFile)) {
+        return captionCache.get(item.captionFile);
+      }
+
+      try {
+        const res = await fetch(encodeURI(item.captionFile));
+        if (!res.ok) throw new Error('Arquivo .txt não encontrado');
+        const text = (await res.text()).trim();
+        captionCache.set(item.captionFile, text);
+        return text;
+      } catch (err) {
+        return item.caption || '';
+      }
+    }
+
+    /**
+     * Inicializa a barra de progresso com 14 segmentos
+     */
+    function buildProgressBar() {
+      progressBar.innerHTML = '';
+      SLIDES.forEach((_, idx) => {
+        const seg = document.createElement('button');
+        seg.type = 'button';
+        seg.setAttribute('aria-label', `Ir para slide ${idx + 1}`);
+        seg.className = 'h-[3px] flex-1 rounded-full bg-white/25 overflow-hidden transition-all cursor-pointer';
+        const fill = document.createElement('div');
+        fill.className = 'h-full w-0 bg-white rounded-full transition-all duration-300';
+        fill.id = `prog-fill-${idx}`;
+        seg.appendChild(fill);
+        seg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(idx);
+        });
+        progressBar.appendChild(seg);
+      });
+    }
+
+    function updateProgressBar() {
+      SLIDES.forEach((_, idx) => {
+        const fill = document.getElementById(`prog-fill-${idx}`);
+        if (!fill) return;
+        if (idx <= currentSlideIndex) {
+          fill.style.width = '100%';
+          fill.style.opacity = idx === currentSlideIndex ? '1' : '0.75';
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+      slideCounter.textContent = `${currentSlideIndex + 1} de ${SLIDES.length}`;
+    }
+
+    /**
+     * Constrói o HTML de fallback elegante quando a imagem/vídeo não carrega
+     */
+    function buildFallbackHTML(item, mediaIdx) {
+      const icon = item.kind === 'video' ? '🎬' : '📸';
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center text-center p-5 bg-black/45 border border-white/15 rounded-2xl">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl mb-3 shadow-inner">
+            ${icon}
+          </div>
+          <p class="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">
+            ${item.kind === 'video' ? 'Vídeo da Retrospectiva' : 'Foto da Retrospectiva'} ${mediaIdx + 1}
+          </p>
+          <p class="text-[11px] text-white/55 break-all max-w-[90%] leading-relaxed">
+            ${item.src}
+          </p>
+        </div>
+      `;
+    }
+
+    /**
+     * Renderiza o conteúdo do slide atual
+     */
+    function renderSlide() {
+      const slide = SLIDES[currentSlideIndex];
+      currentMediaIndex = 0;
+
+      // Atualiza gradiente e luzes de fundo
+      appEl.style.background = slide.gradient;
+      orbTop.style.background = slide.orbTop;
+      orbBottom.style.background = slide.orbBottom;
+
+      updateProgressBar();
+
+      // Atualiza botões do rodapé
+      btnPrev.disabled = currentSlideIndex === 0;
+      if (currentSlideIndex === SLIDES.length - 1) {
+        btnNext.textContent = 'Rever ↻';
+        footerHint.textContent = 'Fim da retrospectiva';
+      } else {
+        btnNext.textContent = 'Próximo →';
+        footerHint.textContent = 'Toque ou deslize';
+      }
+
+      slideContainer.innerHTML = '';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'slide-enter flex flex-col h-full justify-between pointer-events-auto';
+
+      if (slide.type === 'cover') {
+        wrapper.innerHTML = `
+          <div class="flex-1 flex flex-col justify-center items-start gap-4 px-1">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-bold uppercase tracking-widest text-amber-200">
+              ☀️ ${slide.tag}
+            </span>
+            <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.05] text-white drop-shadow-lg">
+              ${slide.title}
+            </h1>
+            <p class="text-lg font-bold text-amber-300/95">
+              "${slide.subtitle}"
+            </p>
+            <div class="mt-2 p-4 rounded-2xl bg-black/25 backdrop-blur-md border border-white/15 shadow-xl max-h-[42vh] overflow-y-auto soft-scroll">
+              <p class="text-[14px] leading-relaxed text-white/95 font-medium">
+                ${slide.text}
+              </p>
+            </div>
+          </div>
+          <div class="pb-2">
+            <button
+              id="start-btn"
+              type="button"
+              class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-black font-extrabold text-sm tracking-wide shadow-xl shadow-orange-950/50 active:scale-[0.98] transition"
+            >
+              ${slide.cta}
+            </button>
+          </div>
+        `;
+        slideContainer.appendChild(wrapper);
+        document.getElementById('start-btn').addEventListener('click', () => {
+          tryStartMusic();
+          nextSlide();
+        });
+        return;
+      }
+
+      if (slide.type === 'text') {
+        const paragraphs = slide.text
+          .split('\n\n')
+          .map((p) => `<p class="text-[13.5px] leading-relaxed text-white/92 font-medium">${p}</p>`)
+          .join('<div class="h-3"></div>');
+
+        wrapper.innerHTML = `
+          <div class="flex flex-col h-full justify-center gap-4 px-1">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-bold uppercase tracking-widest text-white/90 mb-2">
+                ${slide.tag}
+              </span>
+              <h2 class="text-3xl font-black tracking-tight text-white">
+                ${slide.title}
+              </h2>
+            </div>
+            <div class="p-5 rounded-3xl bg-black/30 backdrop-blur-md border border-white/15 shadow-2xl overflow-y-auto soft-scroll max-h-[60vh]">
+              ${paragraphs}
+            </div>
+          </div>
+        `;
+        slideContainer.appendChild(wrapper);
+        return;
+      }
+
+      // Slide do tipo 'media' (com foto/vídeo, carrossel opcional, métrica e texto)
+      const hasMultiple = slide.media && slide.media.length > 1;
+      const metricHTML = slide.metric
+        ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${
+            slide.highlightMetric
+              ? 'bg-emerald-400 text-black font-extrabold text-xs shadow-lg'
+              : 'bg-white/15 text-white font-bold text-[11px] border border-white/20'
+          }">
+            <span>${slide.highlightMetric ? '📊' : '✨'}</span>
+            <span>${slide.metric}</span>
+          </div>`
+        : '';
+
+      const subtitleHTML = slide.subtitle
+        ? `<p class="text-xs font-semibold text-white/75 mt-0.5">${slide.subtitle}</p>`
+        : '';
+
+      const textBlockHTML = slide.text
+        ? `<div class="mt-2.5 p-3 rounded-2xl bg-black/25 backdrop-blur-md border border-white/10 max-h-[115px] overflow-y-auto soft-scroll">
+            <p class="text-[12.5px] leading-relaxed text-white/90">${slide.text}</p>
+          </div>`
+        : '';
+
+      const finalBtnHTML = slide.isFinal
+        ? `<button id="replay-btn" type="button" class="mt-3 w-full py-3 rounded-full bg-white text-black font-extrabold text-xs uppercase tracking-wider shadow-xl active:scale-[0.98] transition">
+            Rever desde o início ↻
+          </button>`
+        : '';
+
+      wrapper.innerHTML = `
+        <div class="flex flex-col h-full">
+          <!-- Topo do slide -->
+          <div class="mb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-white/70">${slide.tag}</span>
+              ${metricHTML}
+            </div>
+            <h2 class="text-2xl font-black tracking-tight leading-tight text-white">${slide.title}</h2>
+            ${subtitleHTML}
+          </div>
+
+          <!-- Moldura principal de mídia + carrossel -->
+          <div class="relative flex-1 min-h-[240px] w-full rounded-3xl overflow-hidden bg-black/50 border border-white/15 shadow-2xl flex items-center justify-center">
+            <div id="media-stage" class="w-full h-full flex items-center justify-center"></div>
+
+            ${
+              hasMultiple
+                ? `
+                <button id="media-prev" type="button" aria-label="Foto anterior" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center text-sm font-bold active:scale-90 transition z-20">
+                  ‹
+                </button>
+                <button id="media-next" type="button" aria-label="Próxima foto" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center text-sm font-bold active:scale-90 transition z-20">
+                  ›
+                </button>
+                <div id="media-counter" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white z-20">
+                  1/${slide.media.length}
+                </div>
+                `
+                : ''
+            }
+          </div>
+
+          <!-- Legenda da foto/vídeo atual -->
+          <div id="media-caption" class="mt-2 px-1 text-center text-[12px] font-medium text-white/85 min-h-[18px]"></div>
+
+          <!-- Texto de apoio da seção (quando existir) -->
+          ${textBlockHTML}
+
+          <!-- Botão final de rever -->
+          ${finalBtnHTML}
+        </div>
+      `;
+
+      slideContainer.appendChild(wrapper);
+
+      if (hasMultiple) {
+        document.getElementById('media-prev').addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentMediaIndex = (currentMediaIndex - 1 + slide.media.length) % slide.media.length;
+          renderCurrentMedia();
+        });
+        document.getElementById('media-next').addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentMediaIndex = (currentMediaIndex + 1) % slide.media.length;
+          renderCurrentMedia();
+        });
+      }
+
+      if (slide.isFinal) {
+        document.getElementById('replay-btn').addEventListener('click', () => {
+          goToSlide(0);
+        });
+      }
+
+      renderCurrentMedia();
+    }
+
+    /**
+     * Renderiza o item de mídia ativo dentro do carrossel do slide
+     */
+    function renderCurrentMedia() {
+      const slide = SLIDES[currentSlideIndex];
+      const item = slide.media[currentMediaIndex];
+      const stage = document.getElementById('media-stage');
+      const captionEl = document.getElementById('media-caption');
+      const counterEl = document.getElementById('media-counter');
+
+      if (!stage || !item) return;
+
+      const token = ++mediaRenderToken;
+
+      if (counterEl) {
+        counterEl.textContent = `${currentMediaIndex + 1}/${slide.media.length}`;
+      }
+
+      if (captionEl) {
+        captionEl.textContent = item.caption || '';
+        loadCaption(item).then((text) => {
+          if (token === mediaRenderToken && captionEl) {
+            captionEl.textContent = text;
+          }
+        });
+      }
+
+      stage.innerHTML = '';
+
+      if (item.kind === 'video') {
+        const videoWrapper = document.createElement('div');
+        videoWrapper.className = 'relative w-full h-full flex items-center justify-center bg-black';
+
+        const video = document.createElement('video');
+        video.src = item.src;
+        video.className = 'w-full h-full object-contain';
+        video.autoplay = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.muted = videoMuted;
+        video.controls = true;
+
+        video.onerror = () => {
+          videoWrapper.innerHTML = buildFallbackHTML(item, currentMediaIndex);
+        };
+
+        const muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.className = 'absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white z-20';
+        muteBtn.textContent = videoMuted ? '🔇 Ativar som' : '🔊 Som ligado';
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          videoMuted = !videoMuted;
+          video.muted = videoMuted;
+          muteBtn.textContent = videoMuted ? '🔇 Ativar som' : '🔊 Som ligado';
+        });
+
+        videoWrapper.appendChild(video);
+        videoWrapper.appendChild(muteBtn);
+        stage.appendChild(videoWrapper);
+      } else {
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption || slide.title;
+        // object-contain garante que nenhuma parte da foto seja cortada
+        img.className = 'w-full h-full object-contain';
+        img.onerror = () => {
+          stage.innerHTML = buildFallbackHTML(item, currentMediaIndex);
+        };
+        stage.appendChild(img);
+      }
+    }
+
+    /**
+     * Navegação entre slides
+     */
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentSlideIndex = index;
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < SLIDES.length - 1) {
+        goToSlide(currentSlideIndex + 1);
+      } else {
+        goToSlide(0);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        goToSlide(currentSlideIndex - 1);
+      }
+    }
+
+    /**
+     * Controle da música de fundo com fallback silencioso
+     */
+    function tryStartMusic() {
+      if (isMusicPlaying) return;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            isMusicPlaying = true;
+            musicToggle.classList.add('music-playing');
+            musicLabel.textContent = 'Tocando';
+          })
+          .catch(() => {
+            // Fallback silencioso caso o navegador bloqueie ou musica.mp3 ainda não exista
+            isMusicPlaying = false;
+            musicToggle.classList.remove('music-playing');
+            musicLabel.textContent = 'Música';
+          });
+      }
+    }
+
+    musicToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isMusicPlaying) {
+        bgMusic.pause();
+        isMusicPlaying = false;
+        musicToggle.classList.remove('music-playing');
+        musicLabel.textContent = 'Pausado';
+      } else {
+        tryStartMusic();
+      }
+    });
+
+    // Eventos de clique nas áreas de toque e botões
+    tapPrev.addEventListener('click', prevSlide);
+    tapNext.addEventListener('click', nextSlide);
+    btnPrev.addEventListener('click', prevSlide);
+    btnNext.addEventListener('click', nextSlide);
+
+    // Suporte a setas do teclado
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Suporte a swipe (arrastar no celular)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    appEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    appEl.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      // Só considera swipe horizontal se for maior que o movimento vertical
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Inicialização ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      buildProgressBar();
+      renderSlide();
+    });
+  </script>
+</body>
+</html>
