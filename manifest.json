@@ -1,0 +1,23 @@
+{
+  "name": "Retrospectiva 2026 • Nosso Ano Juntos",
+  "short_name": "Retrospectiva",
+  "description": "Nossa retrospectiva de 2026 em formato de stories.",
+  "start_url": "/retrospectiva/",
+  "scope": "/retrospectiva/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0d12",
+  "theme_color": "#0d0d12",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
